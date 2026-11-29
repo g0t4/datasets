@@ -1,0 +1,3 @@
+inkling-2-mini helping me review and touch up AccumulatedCompletion refactor... mostly around vestigial CurlRequestForTrace vs CurlRequest and it found a but with empty_for_nil ...
+- all around pleased with how it's helping me do shotgun surgery on types and anontations! that can take me a ton of time..
+- plus the time for me to double check my priors on merging types... man this is a hella good way to get a second set of eyes
