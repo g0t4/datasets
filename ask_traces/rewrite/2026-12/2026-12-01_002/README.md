@@ -1,1 +1,1 @@
-GG nvim harness + inkling-2-mini making a lua test runner off of a simple xonsh function to run lua tests in headless neovim
+GG nvim harness + inkling-2-mini making a lua test runner off of a simple xonsh function to run lua tests in headless neovim... however when tests fail, the test runner dies b/c of non-zero exit code so I asked for that on follow up
