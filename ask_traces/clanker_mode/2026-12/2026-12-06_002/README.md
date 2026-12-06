@@ -1,0 +1,3 @@
+DeepSeek V4 Flash Vision grouped `nsfull` processes by GPU, tested the output on live hardware, and committed the change as `2af618d81` in dotfiles. When the harness reported a missing `apply_patch` binary, it also traced the expected path through the harness source, cloned `openai/codex`, built the release binary, and smoke-tested it on a temporary file. The original feature edit used Python.
+
+The trace omits live process listings, unrelated local repository listings, reasoning that quoted process details, and redundant streaming chunks from affected rounds. Home paths and GPU UUIDs are scrubbed.
