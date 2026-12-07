@@ -1,0 +1,1 @@
+GG deepseek helpeing me in clanker_mode to add exif for a prompt I used to generate a photo with Qwen Image 2512... I suspect we should change the presentation of a failing command to not include a stack trace here but just the non zero exit code, right? or is it ok as is
