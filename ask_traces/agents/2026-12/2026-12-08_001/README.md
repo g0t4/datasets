@@ -18,7 +18,7 @@ Suggested agent instruction: “SSH commands on Build21 run under Xonsh by defau
 
 ## How we got here
 
-We considered having `run_bash` invoke Bash on remote hosts. What changed our minds was Qwen’s next move: after the first failure, it chose remote Bash on its own. Xonsh printed the same warning on that retry even though Bash had successfully listed the snapshot’s files. That gave us a narrower idea to test: offer a hint on the first failure and skip it once the agent has explicitly selected Bash. [Original failure and retry](./1796748466-trace.jsonl#L85-L88)
+We considered having `run_bash` invoke Bash on remote hosts. What changed our minds was Qwen’s next move: after the first failure, it chose remote Bash on its own. Xonsh printed the same warning on that retry even though Bash had successfully listed the snapshot’s files. That gave us a narrower idea to test: offer a hint on the first failure and skip it once the agent has explicitly selected Bash. [Original failure and retry](./1796748466-trace.jsonl#L85-L88) · [`run_bash` hint implementation](https://github.com/g0t4/mcp-server-commands/blob/3b6d678f7cbd643b93a43c893f0e27e9b3d855ae/src/mcp_server_commands/processes.py#L343-L361)
 
 All six replayed retries selected remote Bash. Only the three hinted retries listed files inside a snapshot, and none of the six retrieved the template. The hint combined an explanation of the remote login shell with a concrete `ssh HOST bash -s` example. Would the example alone have helped just as much? An example-only replay at the same seeds would let someone test that question.
 
