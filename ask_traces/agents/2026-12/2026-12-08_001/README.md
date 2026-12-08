@@ -16,6 +16,12 @@ Build21 uses Xonsh as its remote login shell. In lines 85–86, Qwen used the lo
 
 Suggested agent instruction: “SSH commands on Build21 run under Xonsh by default. For a Bash script, invoke Bash explicitly on the remote host, e.g. `ssh build21.lan bash -s < script.sh`.”
 
+## How we got here
+
+We considered having `run_bash` invoke Bash on remote hosts. What changed our minds was Qwen’s next move: after the first failure, it chose remote Bash on its own. Xonsh printed the same warning on that retry even though Bash had successfully listed the snapshot’s files. That gave us a narrower idea to test: offer a hint on the first failure and skip it once the agent has explicitly selected Bash. [Original failure and retry](./1796748466-trace.jsonl#L85-L88)
+
+All six replayed retries selected remote Bash. Only the three hinted retries listed files inside a snapshot, and none of the six retrieved the template. The hint combined an explanation of the remote login shell with a concrete `ssh HOST bash -s` example. Would the example alone have helped just as much? An example-only replay at the same seeds would let someone test that question.
+
 ## One-turn SSH failure-hint eval
 
 We replayed the shared trace through line 86 against `qwen4-35b-a3b` on Build21, with the original tool definitions and prior reasoning fields. We compared the recorded failure alone with the same failure plus the proposed SSH/Xonsh hint. We sampled one next turn per arm at each of three paired seeds (11, 22, 33), temperature 0.7, capped at 1,800 completion tokens. We inspected the six generated read-only commands and executed them against Build21.
