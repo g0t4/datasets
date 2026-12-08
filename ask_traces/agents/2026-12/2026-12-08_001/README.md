@@ -1,0 +1,11 @@
+# Qwen4 investigates reasoning recall
+
+Asked whether it could see its own reasoning from previous turns, Qwen initially said the harness dropped it. The interesting part is what Qwen did once asked to test that answer. It exercised the plugin’s Lua message builder, compared requests against the running vLLM server, and rendered a sample conversation with the deployed model’s processor. Adding prior reasoning took the prompt from 43 to 51 tokens. The rendered prompt showed exactly where the marker landed. Those checks gave the user a way to distinguish what reached the prompt from what Qwen could reliably recall. See JSONL lines 43, 104, and 130 (1-based).
+
+## Why the counting test fooled us
+
+The user initially noticed only the tool call and thought Qwen had skipped counting. Then they spotted the count in the reasoning and were excited to see it there. Both the user and Qwen missed that the assistant’s ordinary content on the same tool-call message also counted all the way to “seventy-three” (line 137). When Qwen recalled 73, either field could have supplied it. Qwen’s later claim that the number appeared only in reasoning is contradicted by its own message.
+
+The garage-codeword trial made that detail easy to verify (lines 148–151). The user asked for exactly `READY` and prohibited tools. Qwen put the six objects and their initials in reasoning, replied with exactly `READY`, then returned the matching codeword and objects on the next turn. That is one successful recall through the frontend. It leaves recall frequency open.
+
+The shared trace omits incidental local file listings, unrelated process and container inventory, and deployment details. Redactions are marked inline.
