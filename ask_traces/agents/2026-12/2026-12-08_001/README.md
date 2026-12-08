@@ -15,3 +15,15 @@ The shared trace omits incidental local file listings, unrelated process and con
 Build21 uses Xonsh as its remote login shell. In lines 85–86, Qwen used the local `run_bash` tool to send a Bash snippet over SSH. Xonsh interpreted the remote command, and `ls` received the literal argument `$d`. Qwen selected Bash explicitly on its next attempt, and the directory listing ran (lines 87–88).
 
 Suggested agent instruction: “SSH commands on Build21 run under Xonsh by default. For a Bash script, invoke Bash explicitly on the remote host, e.g. `ssh build21.lan bash -s < script.sh`.”
+
+## One-turn SSH failure-hint eval
+
+We replayed the shared trace through line 86 against `qwen4-35b-a3b` on Build21, with the original tool definitions and prior reasoning fields. We compared the recorded failure alone with the same failure plus the proposed SSH/Xonsh hint. We sampled one next turn per arm at each of three paired seeds (11, 22, 33), temperature 0.7, capped at 1,800 completion tokens. We inspected the six generated read-only commands and executed them against Build21.
+
+| First retry | Original failure | With hint |
+| --- | ---: | ---: |
+| Selected Bash on the remote | 3/3 | 3/3 |
+| Listed files inside a snapshot | 0/3 | 3/3 |
+| Retrieved chat template contents | 0/3 | 0/3 |
+
+All hinted retries chose `bash -s` with a quoted heredoc. Two baseline retries failed on quoting and the third listed snapshot paths. The hinted commands inspected the first snapshot, which lacked the template. Two exited nonzero and one masked the missing file through a pipeline. The original recorded run also used a quoted heredoc without a hint. This small replay supports the hint as a quoting aid. It does not measure end-to-end completion or establish that Qwen needs a hint to recover.
