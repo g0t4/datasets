@@ -9,3 +9,9 @@ The user initially noticed only the tool call and thought Qwen had skipped count
 The garage-codeword trial made that detail easy to verify (lines 148–151). ChatGPT suggested this trial. The user asked Qwen for exactly `READY` and prohibited tools. Qwen put the six objects and their initials in reasoning, replied with exactly `READY`, then returned the matching codeword and objects on the next turn. That is one successful recall through the frontend. It leaves recall frequency open.
 
 The shared trace omits incidental local file listings, unrelated process and container inventory, and deployment details. Redactions are marked inline.
+
+## Tell agents which shell runs remote commands
+
+Build21 uses Xonsh as its remote login shell. In lines 85–86, Qwen used the local `run_bash` tool to send a Bash snippet over SSH. Xonsh interpreted the remote command, and `ls` received the literal argument `$d`. Qwen selected Bash explicitly on its next attempt, and the directory listing ran (lines 87–88).
+
+Suggested agent instruction: “SSH commands on Build21 run under Xonsh by default. For a Bash script, invoke Bash explicitly on the remote host, e.g. `ssh build21.lan bash -s < script.sh`.”
