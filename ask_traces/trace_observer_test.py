@@ -22,8 +22,20 @@ def test_multiple_traces_report_trailing_text_once_per_footer(tmp_path):
         path.write_text(json.dumps(message("*** Delete File: a\n" + footer + "\n\nextra\nmore")))
     output = subprocess.check_output([sys.executable, Path(__file__).with_name("trace_observer.py"), *paths], text=True)
     findings = [json.loads(line) for line in output.splitlines()]
+    assert all("tool_call" not in finding for finding in findings)
     trailing = [f for f in findings if f["rule"] == "patch-trailing-text"]
     assert [(f["file"], f["footer_line"], f["patch_line"]) for f in trailing] == [
         (str(path), 2, 4) for path in paths
     ]
     assert [f["marker"] for f in findings if f["rule"] == "patch-footer"] == ["*** End of patch"]
+
+def test_verbose_includes_only_matching_call(tmp_path):
+    trace = tmp_path / "trace.json"
+    record = message("*** End Patch\nextra")
+    matching_call = record["tool_calls"][0]
+    record["tool_calls"].append({"id": "2", "name": "run_bash", "arguments": {}})
+    trace.write_text(json.dumps(record))
+    output = subprocess.check_output(
+        [sys.executable, Path(__file__).with_name("trace_observer.py"), "--verbose", trace], text=True
+    )
+    assert [json.loads(line)["tool_call"] for line in output.splitlines()] == [matching_call]

@@ -57,7 +57,7 @@ def records(path):
             yield "$", json.load(stream)
 
 
-def observe(path):
+def observe(path, *, verbose=False):
     seen = set()
     for location, record in records(path):
         for address, message in messages(record, location):
@@ -69,17 +69,22 @@ def observe(path):
                     seen.add(call_id)
                 for rule in RULES:
                     for finding in rule(call.get("function", call)):
-                        yield {"file": str(path), "location": f"{address}.tool_calls[{index}]",
-                               "call_id": call_id, **finding}
+                        result = {"file": str(path), "location": f"{address}.tool_calls[{index}]",
+                                  "call_id": call_id, **finding}
+                        if verbose:
+                            result["tool_call"] = call
+                        yield result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("traces", nargs="+", type=Path)
+    parser.add_argument("--verbose", action="store_true", help="include the full tool call in each finding")
+    args = parser.parse_args()
     failed = False
-    for path in parser.parse_args().traces:
+    for path in args.traces:
         try:
-            for finding in observe(path):
+            for finding in observe(path, verbose=args.verbose):
                 print(json.dumps(finding, ensure_ascii=False))
         except (OSError, ValueError) as error:
             print(f"{path}: {error}", file=sys.stderr)
