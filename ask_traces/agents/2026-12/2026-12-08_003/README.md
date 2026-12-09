@@ -19,3 +19,11 @@ A run succeeds if its first patch applies and adds the streaming redraw before t
 | Gemma 4 E4B IT | 0 / 0 | 0 / 0 | 0 / 0 |
 
 Inkling had six paired seeds where only wrapped succeeded and one where only bare succeeded (two-sided exact McNemar p = 0.125). Its failures were hunk context mismatches. Both bare Qwen failures used the invented closing marker `*** End of patch`. Muse's one wrapped failure included extra tool-call text after the closing marker. These seeds measure sampling variation on one Qwen-authored conversation.
+
+## Decision and when to revisit
+
+Keep the wrapped examples and let the shim accept wrapped, bare, and end-marker-only patches. Qwen and DeepSeek both emitted the exact closing marker with bare examples, suggesting familiarity with the format. The replay cannot establish where they learned it. Omitting the two marker lines might save roughly 10–15 output tokens per patch call (unmeasured and tokenizer-dependent). Regenerating even one failed patch can cost more. Revisit if marker-related retries recur or if tool-call verbosity becomes worth optimizing.
+
+For a cleaner comparison, start a fresh trace with a one-line `settings.py` containing `RETRY_LIMIT = 3`. Ask “Change the retry limit in settings.py from 3 to 4.” Replay with wrapped and bare examples, keeping the tool schema, shim, file, and seeds fixed. Record the tool chosen, the markers emitted on the first patch call, and whether the final file is exactly right. A successful edit through another tool counts toward task completion. Compare total output tokens per completed edit, including retries.
+
+If models still emit markers with bare examples, repeat that arm with only the tool name changed from `apply_patch` to `edit_files` in the schema and instructions. That isolates whether the familiar name contributes beyond the `*** Update File:` syntax.
