@@ -37,6 +37,10 @@ def patch_footers(call):
 
 
 RULES = (patch_footers,)
+XONSH_DIAGNOSTICS = (
+    ("xonsh-parse-error", "Xonsh could not parse the tool input:"),
+    ("xonsh-syntax-error-tilde", "SyntaxError: code: ~"),
+)
 
 
 def messages(node, location):
@@ -44,7 +48,7 @@ def messages(node, location):
         for index, item in enumerate(node):
             yield from messages(item, f"{location}[{index}]")
     elif isinstance(node, dict):
-        if node.get("role") == "assistant":
+        if node.get("role") in ("assistant", "tool"):
             yield location, node
         else:
             for key, value in node.items():
@@ -62,15 +66,36 @@ def records(path):
 
 
 def observe(path, *, verbose=False):
-    seen = set()
+    calls = {}
+    seen_results = set()
     for location, record in records(path):
         for address, message in messages(record, location):
+            if message["role"] == "tool":
+                call_id = message.get("tool_call_id")
+                call = calls.get(call_id, {})
+                name = message.get("name") or call.get("function", call).get("name")
+                content = message.get("content")
+                if name != "execute_in_current_xonsh" or not isinstance(content, str):
+                    continue
+                for rule, diagnostic in XONSH_DIAGNOSTICS:
+                    key = (call_id, rule)
+                    if diagnostic not in content.splitlines() or (call_id and key in seen_results):
+                        continue
+                    if call_id:
+                        seen_results.add(key)
+                    result = {"file": str(path), "location": address, "call_id": call_id, "rule": rule}
+                    if verbose:
+                        result["tool_result"] = message
+                        if call:
+                            result["tool_call"] = call
+                    yield result
+                continue
             for index, call in enumerate(message.get("tool_calls") or []):
                 call_id = call.get("id")
-                if call_id and call_id in seen:
+                if call_id and call_id in calls:
                     continue
                 if call_id:
-                    seen.add(call_id)
+                    calls[call_id] = call
                 for rule in RULES:
                     for finding in rule(call.get("function", call)):
                         result = {"file": str(path), "location": f"{address}.tool_calls[{index}]",
@@ -83,7 +108,7 @@ def observe(path, *, verbose=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("traces", nargs="+", type=Path)
-    parser.add_argument("--verbose", action="store_true", help="include the full tool call in each finding")
+    parser.add_argument("--verbose", action="store_true", help="include the matching tool call or result and its available call")
     args = parser.parse_args()
     failed = False
     for path in args.traces:

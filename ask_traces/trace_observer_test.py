@@ -47,3 +47,28 @@ def test_file_operation_immediately_after_footer():
         assert list(patch_footers({"name": "apply_patch", "arguments": patch})) == [
             {"rule": "patch-file-op-after-footer", "footer_line": 1, "patch_line": 3, "operation": operation}
         ]
+
+
+def test_xonsh_result_signals_are_independent_and_deduplicated(tmp_path):
+    from trace_observer import observe
+
+    header = "Xonsh could not parse the tool input:"
+    tilde = "SyntaxError: code: ~"
+    call = {"id": "1", "function": {"name": "execute_in_current_xonsh", "arguments": "{}"}}
+    both = {"role": "tool", "tool_call_id": "1", "content": f"{header}\n  ^\n{tilde}"}
+    results = [
+        {"role": "assistant", "content": tilde, "tool_calls": [call]},
+        both, both,
+        {"role": "tool", "name": "execute_in_current_xonsh", "content": header + "\nSyntaxError: code: $PWD"},
+        {"role": "tool", "name": "execute_in_current_xonsh", "content": tilde},
+        {"role": "tool", "name": "execute_in_current_xonsh", "content": tilde + "/file"},
+        {"role": "tool", "name": "run_bash", "content": tilde},
+    ]
+    trace = tmp_path / "trace.json"
+    trace.write_text(json.dumps(results))
+    findings = list(observe(trace, verbose=True))
+    assert [f["rule"] for f in findings] == [
+        "xonsh-parse-error", "xonsh-syntax-error-tilde", "xonsh-parse-error", "xonsh-syntax-error-tilde"
+    ]
+    assert findings[0]["tool_result"] == both
+    assert findings[0]["tool_call"] == call
