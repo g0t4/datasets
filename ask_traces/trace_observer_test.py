@@ -39,3 +39,11 @@ def test_verbose_includes_only_matching_call(tmp_path):
         [sys.executable, Path(__file__).with_name("trace_observer.py"), "--verbose", trace], text=True
     )
     assert [json.loads(line)["tool_call"] for line in output.splitlines()] == [matching_call]
+
+
+def test_file_operation_immediately_after_footer():
+    for operation in ("Add", "Update", "Delete"):
+        patch = f"*** End Patch\n\n*** {operation} File: a\n"
+        assert list(patch_footers({"name": "apply_patch", "arguments": patch})) == [
+            {"rule": "patch-file-op-after-footer", "footer_line": 1, "patch_line": 3, "operation": operation}
+        ]

@@ -24,7 +24,11 @@ def patch_footers(call):
             elif line == "*** Begin Patch":
                 footer_line = None
             elif footer_line is not None and line.strip():
-                yield {"rule": "patch-trailing-text", "footer_line": footer_line, "patch_line": number}
+                finding = {"rule": "patch-trailing-text", "footer_line": footer_line, "patch_line": number}
+                operation = re.fullmatch(r"\*\*\* (Add|Update|Delete) File: (.+)", line)
+                if operation:
+                    finding.update(rule="patch-file-op-after-footer", operation=operation[1])
+                yield finding
                 footer_line = None
             if line != "*** End Patch" and re.fullmatch(
                 r"\*\*\*\s+End\s+(?:.*?\s+)?Patch\s*", line, re.IGNORECASE
