@@ -1,0 +1,5 @@
+# Qwen4 iterates on a Hammerspoon app switcher
+
+Qwen proposed ten changes after reading the switcher. The user picked which to implement and which to defer (JSONL lines 25–26). The most useful experiment left a design question open: when the pointer and the switcher were on different displays, the switcher showed a warning. The user encountered it in ordinary use, confirmed it worked, and asked for a full-width bar that named the cursor’s display (line 40). That gave the next change a concrete purpose before anyone had to decide which screen should host the panel.
+
+Two details are worth tracking across runs. Qwen passed `command` twice despite the first validation error naming the required `command_line` field (lines 7–12). Later it recovered from a Hammerspoon syntax check that could not find the file by using an absolute path (lines 29–32). It inspected only the first 120 lines of the initial Lua diff before committing (line 35). The trace records a syntax check and reload for the final bar; the user’s hands-on confirmation applies to the earlier indicator.
