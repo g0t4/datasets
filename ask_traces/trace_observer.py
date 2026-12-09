@@ -1,0 +1,83 @@
+"""Report model tool-call patterns worth inspecting in a trace."""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def patch_footer(call):
+    if call.get("name") != "apply_patch":
+        return
+    args = call.get("arguments")
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except json.JSONDecodeError:
+            pass  # Some traces store the patch directly.
+    patch = args.get("patch") if isinstance(args, dict) else args
+    if isinstance(patch, str):
+        for number, line in enumerate(patch.splitlines(), 1):
+            if line != "*** End Patch" and re.fullmatch(
+                r"\*\*\*\s+End\s+(?:.*?\s+)?Patch\s*", line, re.IGNORECASE
+            ):
+                yield {"rule": "patch-footer", "patch_line": number, "marker": line}
+
+
+RULES = (patch_footer,)
+
+
+def messages(node, location):
+    if isinstance(node, list):
+        for index, item in enumerate(node):
+            yield from messages(item, f"{location}[{index}]")
+    elif isinstance(node, dict):
+        if node.get("role") == "assistant":
+            yield location, node
+        else:
+            for key, value in node.items():
+                yield from messages(value, f"{location}.{key}")
+
+
+def records(path):
+    with path.open(encoding="utf-8") as stream:
+        if path.suffix == ".jsonl":
+            for number, line in enumerate(stream, 1):
+                if line.strip():
+                    yield f"line {number}", json.loads(line)
+        else:
+            yield "$", json.load(stream)
+
+
+def observe(path):
+    seen = set()
+    for location, record in records(path):
+        for address, message in messages(record, location):
+            for index, call in enumerate(message.get("tool_calls") or []):
+                call_id = call.get("id")
+                if call_id and call_id in seen:
+                    continue
+                if call_id:
+                    seen.add(call_id)
+                for rule in RULES:
+                    for finding in rule(call.get("function", call)):
+                        yield {"file": str(path), "location": f"{address}.tool_calls[{index}]",
+                               "call_id": call_id, **finding}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("traces", nargs="+", type=Path)
+    failed = False
+    for path in parser.parse_args().traces:
+        try:
+            for finding in observe(path):
+                print(json.dumps(finding, ensure_ascii=False))
+        except (OSError, ValueError) as error:
+            print(f"{path}: {error}", file=sys.stderr)
+            failed = True
+    return int(failed)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
