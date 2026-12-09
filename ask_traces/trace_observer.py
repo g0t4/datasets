@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 
-def patch_footer(call):
+def patch_footers(call):
     if call.get("name") != "apply_patch":
         return
     args = call.get("arguments")
@@ -17,14 +17,22 @@ def patch_footer(call):
             pass  # Some traces store the patch directly.
     patch = args.get("patch") if isinstance(args, dict) else args
     if isinstance(patch, str):
+        footer_line = None
         for number, line in enumerate(patch.splitlines(), 1):
+            if line in ("*** End Patch", "*** End of Patch", "*** End of patch"):
+                footer_line = number
+            elif line == "*** Begin Patch":
+                footer_line = None
+            elif footer_line is not None and line.strip():
+                yield {"rule": "patch-trailing-text", "footer_line": footer_line, "patch_line": number}
+                footer_line = None
             if line != "*** End Patch" and re.fullmatch(
                 r"\*\*\*\s+End\s+(?:.*?\s+)?Patch\s*", line, re.IGNORECASE
             ):
                 yield {"rule": "patch-footer", "patch_line": number, "marker": line}
 
 
-RULES = (patch_footer,)
+RULES = (patch_footers,)
 
 
 def messages(node, location):

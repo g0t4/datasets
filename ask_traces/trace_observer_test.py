@@ -1,0 +1,29 @@
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+from trace_observer import patch_footers
+
+
+def message(patch):
+    call = {"name": "apply_patch", "arguments": json.dumps({"patch": patch})}
+    return {"role": "assistant", "tool_calls": [{"id": "1", "function": call}]}
+
+
+def test_duplicate_and_multiple_blocks_are_quiet():
+    patch = "*** Begin Patch\n*** Add File: a\n+*** End Patch\n+x\n*** End Patch\n*** End Patch\n\n*** Begin Patch\n*** Delete File: a\n*** End Patch\n"
+    assert list(patch_footers(message(patch)["tool_calls"][0]["function"])) == []
+
+
+def test_multiple_traces_report_trailing_text_once_per_footer(tmp_path):
+    paths = [tmp_path / "first.json", tmp_path / "second.jsonl"]
+    for path, footer in zip(paths, ["*** End Patch", "*** End of patch"]):
+        path.write_text(json.dumps(message("*** Delete File: a\n" + footer + "\n\nextra\nmore")))
+    output = subprocess.check_output([sys.executable, Path(__file__).with_name("trace_observer.py"), *paths], text=True)
+    findings = [json.loads(line) for line in output.splitlines()]
+    trailing = [f for f in findings if f["rule"] == "patch-trailing-text"]
+    assert [(f["file"], f["footer_line"], f["patch_line"]) for f in trailing] == [
+        (str(path), 2, 4) for path in paths
+    ]
+    assert [f["marker"] for f in findings if f["rule"] == "patch-footer"] == ["*** End of patch"]
