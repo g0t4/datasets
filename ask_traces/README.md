@@ -8,10 +8,16 @@
 
 ## Trace review
 
-Run the observer on the trace files under review:
+Install the command from the datasets checkout. An editable install picks up changes to the observer:
 
 ```sh
-python3 ask_traces/trace_observer.py path/to/trace.jsonl
+uv tool install --editable ./ask_traces
+```
+
+Then run it from any directory:
+
+```sh
+trace_observer path/to/trace.jsonl
 ```
 
 It accepts one or more JSON or JSONL files and prints one JSON record per observation, with the call location and matched text. Findings are informational and exit successfully. Empty output with a successful exit means no rule matched.
