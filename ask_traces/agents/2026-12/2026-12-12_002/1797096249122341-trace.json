@@ -1,0 +1,105 @@
+{
+  "session_id": "1797096249122341",
+  "type": "rag",
+  "source": "unknown",
+  "start_time": 1797096249,
+  "duration_ms": 138,
+  "request_body": {
+    "query": "open a file or directory from a Stream Deck macro",
+    "instruct": "Find code relevant to this request",
+    "currentFileAbsolutePath": null,
+    "vimFiletype": null,
+    "msgId": 2,
+    "domains": "GLOBAL",
+    "skipSameFile": false,
+    "topK": 5,
+    "embedTopK": 20,
+    "trace_source": "unknown"
+  },
+  "response": {
+    "result": {
+      "matches": [
+        {
+          "id": "fc2627b3f3930d39",
+          "id_int": "8945881363657198905",
+          "text": "---Open a filesystem path with its default handler, without shell parsing.\n---@param path string Use literal spaces; ~/ expands to the current user's Home.\n---@return boolean started\nfunction StreamDeckOpen(path)\n    if type(path) ~= \"string\" or path == \"\" then\n        hs.alert.show(\"StreamDeckOpen needs a file or folder path\")\n        return false\n    end\n    if path == \"~\" then\n        path = os.getenv(\"HOME\")\n    elseif path:sub(1, 2) == \"~/\" then\n        path = os.getenv(\"HOME\") .. path:sub(2)\n    end\n    local task\n    task = hs.task.new(\"/usr/bin/open\", function(code, _, stderr)\n        openTasks[task] = nil\n        if code ~= 0 then\n            log:error(\"StreamDeckOpen failed:\", path, stderr)\n            hs.alert.show(\"Could not open path; see Hammerspoon log\")\n        end\n    end, {\"--\", path})\n    if task then\n        openTasks[task] = true\n        if task:start() then return true end\n        openTasks[task] = nil\n    end\n    log:error(\"StreamDeckOpen could not start:\", path)\n    hs.alert.show(\"Could not start open\")\n    return false\nend",
+          "file": "~/repos/github/g0t4/dotfiles/.config/hammerspoon/config/macros/init.lua",
+          "start_line_base0": 8,
+          "start_column_base0": 0,
+          "end_line_base0": 37,
+          "end_column_base0": 3,
+          "type": "ts",
+          "signature": "function StreamDeckOpen(path)",
+          "embed_score": 0.7076014876365662,
+          "rerank_score": 1.0,
+          "embed_rank": 1,
+          "rerank_rank": 0
+        },
+        {
+          "id": "85204a7d872e0efb",
+          "id_int": "369377072443690747",
+          "text": "require(\"config._packages\")\nlocal debug = require(\"devtools.debug\")\nlocal log = require(\"config.logs\").hammerspoons()\nlocal ensure_in_coroutine = require(\"devtools.co.ensure_in_coroutine\")\n\nlocal M = {}\nlocal openTasks = {}\n\n---Open a filesystem path with its default handler, without shell parsing.\n---@param path string Use literal spaces; ~/ expands to the current user's Home.\n---@return boolean started\nfunction StreamDeckOpen(path)\n    if type(path) ~= \"string\" or path == \"\" then\n        hs.alert.show(\"StreamDeckOpen needs a file or folder path\")\n        return false\n    end\n    if path == \"~\" then\n        path = os.getenv(\"HOME\")\n    elseif path:sub(1, 2) == \"~/\" then\n        path = os.getenv(\"HOME\") .. path:sub(2)\n",
+          "file": "~/repos/github/g0t4/dotfiles/.config/hammerspoon/config/macros/init.lua",
+          "start_line_base0": 0,
+          "start_column_base0": null,
+          "end_line_base0": 19,
+          "end_column_base0": null,
+          "type": "uncovered",
+          "signature": "",
+          "embed_score": 0.7063177824020386,
+          "rerank_score": 0.99951171875,
+          "embed_rank": 2,
+          "rerank_rank": 1
+        },
+        {
+          "id": "a9e7c31c2cff1278",
+          "id_int": "3019596600956621432",
+          "text": "---@param path? string Directory to open, or file to select; defaults to Home.\nfunction StreamDeckPipRot(path)\n    require(\"config.launcher.pip_rot\").open(path)\nend",
+          "file": "~/repos/github/g0t4/dotfiles/.config/hammerspoon/config/macros/init.lua",
+          "start_line_base0": 39,
+          "start_column_base0": 0,
+          "end_line_base0": 42,
+          "end_column_base0": 3,
+          "type": "ts",
+          "signature": "function StreamDeckPipRot(path)",
+          "embed_score": 0.7268668413162231,
+          "rerank_score": 0.9990234375,
+          "embed_rank": 0,
+          "rerank_rank": 2
+        },
+        {
+          "id": "0d84b01e388ba683",
+          "id_int": "974097063263053443",
+          "text": "@contextmanager\ndef restarted_stream_deck():\n    \"\"\"Quit Stream Deck, yield (edit the JSON files inside), then reopen it.\n\n    .. code-block:: python\n\n        with restarted_stream_deck():\n            prof = profile(\"Default\")\n            layout = prof.layouts[0]\n            layout.set_button(\"4,3\", new_action(\"com.elgato.streamdeck.system.open\",\n                                                title=\"OBS\",\n                                                settings={\"path\": \"/Applications/OBS.app\"}))\n            layout.save()\n    \"\"\"\n    _quit_stream_deck()\n    try:\n        yield\n    finally:\n        subprocess.run([\"open\", \"-a\", APP_NAME], check=True)",
+          "file": "~/repos/github/g0t4/dotfiles/tools/wes_package/wes/streamdeck/profiles.py",
+          "start_line_base0": 294,
+          "start_column_base0": 0,
+          "end_line_base0": 312,
+          "end_column_base0": 60,
+          "type": "ts",
+          "signature": "def restarted_stream_deck():",
+          "embed_score": 0.6966176629066467,
+          "rerank_score": 0.9912109375,
+          "embed_rank": 3,
+          "rerank_rank": 3
+        },
+        {
+          "id": "d66c7351f3fd3b10",
+          "id_int": "6227479180569557776",
+          "text": "import subprocess\nimport time\nimport uuid as uuidlib\nfrom contextlib import contextmanager\nfrom dataclasses import dataclass, field\nfrom pathlib import Path\nfrom typing import Iterator\n\nAPP_NAME = \"Elgato Stream Deck\"\n\n\n",
+          "file": "~/repos/github/g0t4/dotfiles/tools/wes_package/wes/streamdeck/profiles.py",
+          "start_line_base0": 45,
+          "start_column_base0": null,
+          "end_line_base0": 55,
+          "end_column_base0": null,
+          "type": "uncovered",
+          "signature": "",
+          "embed_score": 0.6780400276184082,
+          "rerank_score": 0.93408203125,
+          "embed_rank": 5,
+          "rerank_rank": 4
+        }
+      ]
+    }
+  }
+}
