@@ -26,3 +26,9 @@ shown gives no basis for halving durations at 4K. The search found no
 A useful check for future reviews is to follow one example through every
 representation. At zoom 3, CUT_30 gives 60 pixels / 6 pixels per frame =
 10 frames = 0.4 seconds per edge, just as at zoom 2.
+
+## User feedback
+
+The timing summary felt off, but Qwen answered the question Wes cared about.
+The button labels specify pixels of padding per edge at zoom 2, and the
+conversion he wanted to remember was 3 pixels per frame at that zoom.
