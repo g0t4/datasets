@@ -29,3 +29,15 @@ additions and 8 deletions. Two details explain the difference.
   that table, contradicting the proposed replacement in sequence 28.
 
 The initial working directory was redacted.
+
+## wes notes
+
+had qwen diff two instruction set tables for hopper v blackwell!
+- qwen even added its own knowledge to flesh out differences
+- I am too n00b to evaluate the diff, codex was pretty happy with it though
+
+- qwen recognized the semantic query with fetch didn't return full table
+  so it coded up an extract to get all of it
+  neat!
+
+
