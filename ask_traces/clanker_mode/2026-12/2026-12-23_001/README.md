@@ -1,0 +1,19 @@
+# Qwen4 compares Hopper with Blackwell and Rubin
+
+In [this trace](2026-12-23_0616.jsonl), Qwen4-35B-A3B (low effort) gets
+two empty results before it finds the opcode names in
+[NVIDIA’s CUDA Binary Utilities reference](https://docs.nvidia.com/cuda/cuda-binary-utilities/index.html#hopper-instruction-set).
+The first search hits the table of contents. The second misses the
+`<p>` inside each table cell. Inspecting a row in sequence 23 fixes that.
+
+Sequence 26 shows 203 matches for Hopper and 255 for the combined
+Blackwell and Rubin section, with 61 additions and 9 deletions.
+In sequence 28 the model lists `USETMAXREG` as new. It appears in both
+extracted lists (lines 137 and 171 respectively), so it never shows up
+in the diff.
+
+The regex compares uppercase names in a fixed slice of HTML. It skips
+descriptions, so the diff cannot establish that everything else is
+identical or that one instruction replaced another.
+
+The initial working directory was redacted.
