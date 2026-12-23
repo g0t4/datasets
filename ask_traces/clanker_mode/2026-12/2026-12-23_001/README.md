@@ -16,4 +16,16 @@ The regex compares uppercase names in a fixed slice of HTML. It skips
 descriptions, so the diff cannot establish that everything else is
 identical or that one instruction replaced another.
 
+## Checking the extraction
+
+Reading the first cell of each instruction row in NVIDIA’s CUDA 13.5
+tables gives 204 Hopper names and 258 Blackwell/Rubin names, with 62
+additions and 8 deletions. Two details explain the difference.
+
+- The regex excludes dots. It misses `UIADD3.64` in both tables and
+  `UMOV.64` in the Blackwell/Rubin table.
+- It requires a literal `<td>`. The Blackwell/Rubin cell for `REDAS`
+  starts with `<td rowspan="2">`. Both `REDAS` and `REDS` appear in
+  that table, contradicting the proposed replacement in sequence 28.
+
 The initial working directory was redacted.
