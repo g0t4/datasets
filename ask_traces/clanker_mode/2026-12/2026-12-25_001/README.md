@@ -10,6 +10,8 @@ The unrelated CUDA diff is omitted from sequence 99. The displayed 3 to 4 change
 
 ## Wes’s notes on learning CUDA with Clanker
 
-I’m a CUDA n00b, and I love being able to build my own learning tools as I go. Here I wanted to see just the latest run so I could change a kernel, save, and immediately see what changed in the output. I could ask Clanker to wire that up while I kept thinking about warps.
+I’m a CUDA n00b, and I love being able to build my own learning tools as I go. Here I wanted to see just the latest run so I could change a kernel, save, and immediately see what changed in the output.
+
+I know nodemon pretty well. In the past I’d still get sucked into getting little tools like this working and lose a ton of time I’d set aside for CUDA. This time I could just keep playing with special registers while Clanker figured out the nodemon change.
 
 The fun part is how small a tool can be and still be worth asking for. Clearing the scrollback saves me a little effort on every run. And I get to keep the CUDA question I’m trying to answer in my head while Clanker figures out how to make the next experiment easier.
